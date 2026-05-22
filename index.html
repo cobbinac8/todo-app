@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taskflow — To-Do List</title>
+
+  <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- =============================
+       MAIN APP WRAPPER
+  ============================== -->
+  <div class="app-wrapper">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <h1 class="app-title">Taskflow</h1>
+        <!-- Live task counter, updated by JS -->
+        <span class="task-counter" id="taskCounter">0 tasks</span>
+      </div>
+      <p class="app-subtitle">Stay focused. Get things done.</p>
+    </header>
+
+    <!-- =============================
+         INPUT SECTION
+         User types a task and clicks Add (or presses Enter)
+    ============================== -->
+    <section class="input-section">
+      <div class="input-row">
+        <input
+          type="text"
+          id="taskInput"
+          class="task-input"
+          placeholder="What needs to get done?"
+          maxlength="120"
+          autocomplete="off"
+        />
+        <button id="addBtn" class="add-btn" aria-label="Add task">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Add
+        </button>
+      </div>
+      <!-- Validation message shown when input is empty -->
+      <p class="input-error" id="inputError">Please enter a task first.</p>
+    </section>
+
+    <!-- =============================
+         FILTER TABS
+         All | Pending | Completed
+    ============================== -->
+    <nav class="filter-nav" aria-label="Filter tasks">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="pending">Pending</button>
+      <button class="filter-btn" data-filter="completed">Completed</button>
+    </nav>
+
+    <!-- =============================
+         TASK LIST
+         Tasks are injected here by JavaScript
+    ============================== -->
+    <main>
+      <ul class="task-list" id="taskList" aria-label="Task list">
+        <!-- Tasks rendered by script.js -->
+      </ul>
+
+      <!-- Shown when the list is empty -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">✦</div>
+        <p>No tasks here yet.</p>
+      </div>
+    </main>
+
+    <!-- =============================
+         FOOTER ACTION
+         Only shown when completed tasks exist
+    ============================== -->
+    <footer class="app-footer" id="appFooter">
+      <button class="clear-btn" id="clearCompletedBtn">Clear completed</button>
+    </footer>
+
+  </div><!-- /.app-wrapper -->
+
+  <!-- Link JavaScript AFTER the HTML so the DOM is ready -->
+  <script src="script.js"></script>
+</body>
+</html>

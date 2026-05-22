@@ -1,0 +1,444 @@
+/* =============================================
+   TASKFLOW — style.css
+   A clean, modern to-do list UI
+   
+   Table of Contents:
+   1. CSS Variables (Design Tokens)
+   2. Reset & Base
+   3. App Layout
+   4. Header
+   5. Input Section
+   6. Filter Navigation
+   7. Task List & Items
+   8. Empty State
+   9. Footer
+   10. Animations
+   11. Responsive Design
+============================================= */
+
+
+/* ─────────────────────────────────────────────
+   1. CSS VARIABLES — change these to retheme
+      the entire app in one place.
+───────────────────────────────────────────── */
+:root {
+  --bg:            #f0ede8;       /* warm off-white page background  */
+  --surface:       #faf9f7;       /* card / app surface              */
+  --surface-hover: #f4f1ed;       /* hover state on task rows        */
+  --border:        #e5e0d8;       /* subtle dividers                 */
+  --accent:        #2d6a4f;       /* primary green accent            */
+  --accent-light:  #d8f3dc;       /* light tint of accent            */
+  --danger:        #e05252;       /* delete / clear red              */
+  --text-primary:  #1a1a1a;       /* main text                       */
+  --text-secondary:#7a7469;       /* muted / label text              */
+  --text-done:     #b0aa9f;       /* struck-through completed text   */
+  --radius-sm:     8px;
+  --radius-md:     14px;
+  --radius-lg:     20px;
+  --shadow-sm:     0 2px 8px rgba(0,0,0,.06);
+  --shadow-md:     0 6px 24px rgba(0,0,0,.09);
+  --transition:    0.18s ease;
+  --font-display:  'Syne', sans-serif;
+  --font-body:     'DM Sans', sans-serif;
+}
+
+
+/* ─────────────────────────────────────────────
+   2. RESET & BASE
+───────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px 80px;
+}
+
+ul { list-style: none; }
+button { cursor: pointer; font-family: var(--font-body); }
+input  { font-family: var(--font-body); }
+
+
+/* ─────────────────────────────────────────────
+   3. APP LAYOUT — the centered white card
+───────────────────────────────────────────── */
+.app-wrapper {
+  width: 100%;
+  max-width: 580px;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  /* Fade-in on load */
+  animation: fadeUp 0.4s ease both;
+}
+
+
+/* ─────────────────────────────────────────────
+   4. HEADER
+───────────────────────────────────────────── */
+.app-header {
+  padding: 36px 32px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+/* Small pill showing total task count */
+.task-counter {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.app-subtitle {
+  margin-top: 6px;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+
+/* ─────────────────────────────────────────────
+   5. INPUT SECTION
+───────────────────────────────────────────── */
+.input-section {
+  padding: 24px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+}
+
+/* ── Text Input ── */
+.task-input {
+  flex: 1;
+  height: 48px;
+  padding: 0 16px;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.task-input::placeholder { color: var(--text-secondary); }
+
+/* Focus ring */
+.task-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(45, 106, 79, .15);
+}
+
+/* ── Add Button ── */
+.add-btn {
+  height: 48px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-md);
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.add-btn:hover {
+  background: #235c42;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(45,106,79,.35);
+}
+
+.add-btn:active { transform: translateY(0); }
+
+/* ── Validation error ── */
+.input-error {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--danger);
+  /* Hidden by default — JS adds .visible to show it */
+  opacity: 0;
+  height: 0;
+  overflow: hidden;
+  transition: opacity var(--transition), height var(--transition);
+}
+
+.input-error.visible {
+  opacity: 1;
+  height: 1.4em;
+}
+
+
+/* ─────────────────────────────────────────────
+   6. FILTER NAVIGATION
+───────────────────────────────────────────── */
+.filter-nav {
+  display: flex;
+  gap: 6px;
+  padding: 16px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.filter-btn {
+  padding: 6px 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  transition: all var(--transition);
+}
+
+.filter-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+/* Active filter tab */
+.filter-btn.active {
+  color: var(--accent);
+  background: var(--accent-light);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+
+/* ─────────────────────────────────────────────
+   7. TASK LIST & ITEMS
+───────────────────────────────────────────── */
+.task-list {
+  padding: 8px 0;
+  min-height: 60px;  /* prevents layout collapse */
+}
+
+/* ── Single Task Row ── */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 32px;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+  animation: slideIn 0.22s ease both;
+}
+
+.task-item:last-child { border-bottom: none; }
+
+.task-item:hover { background: var(--surface-hover); }
+
+/* ── Custom Checkbox ── */
+.task-checkbox {
+  /* Hide the default browser checkbox */
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  position: relative;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.task-checkbox:hover {
+  border-color: var(--accent);
+}
+
+/* Checked state — filled green with a checkmark */
+.task-checkbox:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Checkmark drawn with CSS pseudo-element */
+.task-checkbox:checked::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 8px;
+  height: 5px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg);
+}
+
+/* ── Task Text ── */
+.task-text {
+  flex: 1;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  word-break: break-word;
+  color: var(--text-primary);
+  transition: color var(--transition);
+}
+
+/* Completed state: greyed-out with strikethrough */
+.task-item.completed .task-text {
+  color: var(--text-done);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-done);
+}
+
+/* ── Delete Button ── */
+.delete-btn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  opacity: 0;                   /* Hidden by default */
+  transition: opacity var(--transition), color var(--transition), background var(--transition);
+}
+
+/* Show delete button only on row hover */
+.task-item:hover .delete-btn {
+  opacity: 1;
+}
+
+.delete-btn:hover {
+  color: var(--danger);
+  background: #fdecea;
+}
+
+
+/* ─────────────────────────────────────────────
+   8. EMPTY STATE
+───────────────────────────────────────────── */
+.empty-state {
+  display: none;   /* JS toggles display: flex */
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 52px 32px;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.empty-state.visible {
+  display: flex;
+}
+
+.empty-icon {
+  font-size: 2rem;
+  opacity: 0.35;
+  animation: spin 8s linear infinite;
+}
+
+
+/* ─────────────────────────────────────────────
+   9. FOOTER
+───────────────────────────────────────────── */
+.app-footer {
+  padding: 16px 32px;
+  border-top: 1px solid var(--border);
+  display: none;   /* JS shows this when completed tasks exist */
+}
+
+.app-footer.visible { display: block; }
+
+.clear-btn {
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  padding: 0;
+  transition: color var(--transition);
+}
+
+.clear-btn:hover { color: var(--danger); }
+
+
+/* ─────────────────────────────────────────────
+   10. ANIMATIONS
+───────────────────────────────────────────── */
+
+/* Page load: card rises from below */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* New task enters from the left */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Decorative star spins slowly */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+
+/* ─────────────────────────────────────────────
+   11. RESPONSIVE DESIGN
+   Mobile: tighten padding, stack input row
+───────────────────────────────────────────── */
+@media (max-width: 480px) {
+  body { padding: 0 0 40px; align-items: flex-start; }
+
+  .app-wrapper {
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 100vh;
+  }
+
+  .app-header,
+  .input-section,
+  .filter-nav,
+  .task-item,
+  .app-footer { padding-left: 20px; padding-right: 20px; }
+
+  /* Stack input + button vertically on very small screens */
+  .input-row { flex-direction: column; }
+  .add-btn   { justify-content: center; }
+}
